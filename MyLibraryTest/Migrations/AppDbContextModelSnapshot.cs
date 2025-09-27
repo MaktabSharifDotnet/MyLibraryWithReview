@@ -138,6 +138,9 @@ namespace MyLibraryTest.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<double>("PenaltyAmount")
+                        .HasColumnType("float");
+
                     b.Property<int>("Role")
                         .HasColumnType("int");
 
@@ -149,6 +152,32 @@ namespace MyLibraryTest.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Users", (string)null);
+                });
+
+            modelBuilder.Entity("MyLibraryTest.Entities.Wishlist", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("BookId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BookId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Wishlist", (string)null);
                 });
 
             modelBuilder.Entity("MyLibraryTest.Entities.Book", b =>
@@ -200,9 +229,30 @@ namespace MyLibraryTest.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("MyLibraryTest.Entities.Wishlist", b =>
+                {
+                    b.HasOne("MyLibraryTest.Entities.Book", "Book")
+                        .WithMany("Wishlist")
+                        .HasForeignKey("BookId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("MyLibraryTest.Entities.User", "User")
+                        .WithMany("Wishlist")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Book");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("MyLibraryTest.Entities.Book", b =>
                 {
                     b.Navigation("Reviews");
+
+                    b.Navigation("Wishlist");
                 });
 
             modelBuilder.Entity("MyLibraryTest.Entities.Category", b =>
@@ -215,6 +265,8 @@ namespace MyLibraryTest.Migrations
                     b.Navigation("BorrowedBooks");
 
                     b.Navigation("Reviews");
+
+                    b.Navigation("Wishlist");
                 });
 #pragma warning restore 612, 618
         }

@@ -193,6 +193,82 @@ while (true)
                             }
                             break;
                         case 6:
+                            ShowAllBooksAndCategories();
+                            Console.WriteLine("Send the ID of the book you want to add to your wishlist.");
+                            try 
+                            {
+                               int bookId = int.Parse(Console.ReadLine());
+                               service.AddWishlistItem(bookId);
+                                Console.WriteLine("Add to wishlis successfully");
+                            }
+                            catch (BookNotFoundException e) 
+                            {
+                                Console.WriteLine(e.Message);
+                            }
+                            catch (UserNotLoggedInException e ) 
+                            {
+                                Console.WriteLine(e.Message);
+                            }
+                            catch(WishlistAlreadyExistsException e) 
+                            {
+                                Console.WriteLine(e.Message);
+                            }
+                            catch (FormatException)
+                            {
+                                Console.WriteLine("invalid bookId Please select an ID from the list sent to you.");
+                            }
+                            break;
+                        case 7:
+                            ShowMyWishlist();
+                        break;
+                        case 8:
+                            ShowMyWishlist();
+                            Console.WriteLine("please enter wishId:");
+                            try 
+                            {
+                                int wishId = int.Parse(Console.ReadLine());
+                                service.RemoveWishlist(wishId);
+                                Console.WriteLine("remove is done");
+                            }
+                            catch(FormatException ) 
+                            {
+                                Console.WriteLine("invalid wishId Please select an ID from the list sent to you.");
+                            }
+                            catch (UserNotLoggedInException e ) 
+                            {
+                                Console.WriteLine(e.Message);
+                            }
+                            catch(wishlistNotFoundException e) 
+                            {
+                                Console.WriteLine(e.Message);
+                            }
+                            break;
+                        case 9:
+                            ShowMyBorrowedBooks();
+                            Console.WriteLine("Type the ID of the book you want to return.");
+                            try 
+                            {
+                                int borrowBookId = int.Parse(Console.ReadLine());
+                                service.ReturnBook(borrowBookId);
+                                Console.WriteLine("is done");
+                            }
+                            catch (FormatException) 
+                            {
+                                Console.WriteLine("invalid id Select one of the submitted IDs in the list.");
+                            }
+                            catch (UserNotLoggedInException e) 
+                            {
+                                Console.WriteLine(e.Message);
+                            }
+                            catch (BorrowedBookNotFoundException e ) 
+                            {
+                                Console.WriteLine(e.Message);
+                            }
+                            break;
+                        case 10:
+                            ShowMyPenaltyAmount();
+                            break;
+                        case 11:
                             LocalStorage.LogOutUser();
                             break;
 
@@ -200,7 +276,7 @@ while (true)
                 }
                 catch (FormatException)
                 {
-                    Console.WriteLine("invalid option please enter 1 or 2 or 3 or 4");
+                    Console.WriteLine("invalid option Select one of the submitted Numbers in the list.");
                 }
 
                 break;
@@ -252,15 +328,17 @@ while (true)
                         case 4:
                             ManagePendingReviews();
                             break;
-                            
                         case 5:
+                            ShowListUsersWithPenaltyAmount();
+                            break;
+                        case 6:
                             LocalStorage.LogOutUser();
                             break;
                     }
                 }
                 catch (FormatException)
                 {
-                    Console.WriteLine("invalid option please enter 1 or 2 or 3 or 4");
+                    Console.WriteLine("invalid option Select one of the submitted Numbers in the list.");
                 }
                 break;
 
@@ -275,7 +353,12 @@ void ShowMenuUser()
     Console.WriteLine("3.View my borrowed books ");
     Console.WriteLine("4.Submit a review for a book");
     Console.WriteLine("5.Manage my reviews");
-    Console.WriteLine("6.logout");
+    Console.WriteLine("6.Add a book to wishlist");
+    Console.WriteLine("7.View my wishlist");
+    Console.WriteLine("8. Remove  Wishlist");
+    Console.WriteLine("9.Return Book");
+    Console.WriteLine("10.Show my PenaltyAmount.");
+    Console.WriteLine("11.logout");
 }
 void ShowMenuAdmin()
 {
@@ -284,7 +367,8 @@ void ShowMenuAdmin()
     Console.WriteLine("2.Add a new book to a category");
     Console.WriteLine("3.View all books and categories");
     Console.WriteLine("4.Manage reviews");
-    Console.WriteLine("5.logout");
+    Console.WriteLine("5.List of users with their PenaltyAmount");
+    Console.WriteLine("6.logout");
 }
 void ShowAllBooksAndCategories()
 {
@@ -315,6 +399,26 @@ void ShowAllCategory()
     }
 }
 
+ void ShowMyPenaltyAmount()
+ {
+    Console.WriteLine($"\n--- Your Penalty ---"); 
+    Console.WriteLine($"Your current unpaid penalty is: {LocalStorage.LogInUser.PenaltyAmount} Toman");
+    Console.WriteLine("--------------------");
+
+    
+    Console.WriteLine("\nPress any key to return to the menu...");
+    Console.ReadKey();
+}
+
+
+void ShowListUsersWithPenaltyAmount() 
+{
+   List<User> users= service.GetAllUsers();
+   foreach (var user in users)
+   {
+       Console.WriteLine($"userId:{user.Id},username:{user.Username} , PenaltyAmount:{user.PenaltyAmount}"); 
+   }
+}
 void ShowAllBooks()
 {
     AllBooksAndCategoriesDto AllBooksAndCategories = service.GetAllBooksAndCategories();
@@ -351,6 +455,16 @@ void ShowMyBorrowedBooks()
         Console.WriteLine($"bookId:{borrowedBook.BookId} , title:{borrowedBook.Book.Title} , " +
             $"Category: {borrowedBook.Book.Category.Name} , BorrowDate:{borrowedBook.BorrowDate}");
     }
+}
+
+void ShowMyWishlist() 
+{
+    List<Wishlist> wishlist=service.GetWishlistUserlogined();
+    foreach(var wish in wishlist) 
+    {
+       Console.WriteLine($"wishId:{wish.Id} , title:{wish.Book.Title} , CreatedAt:{wish.CreatedAt}");
+    }
+
 }
 
 void ShowBookDetails(int bookId)
@@ -454,4 +568,6 @@ void ManagePendingReviews()
         Console.WriteLine("An unexpected error occurred: " + e.Message);
     }
 }
+
+
 

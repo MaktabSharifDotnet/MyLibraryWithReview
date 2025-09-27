@@ -11,6 +11,7 @@ namespace MyLibraryTest.Services
 {
     public class Repository
     {
+        AppDbContext context = new AppDbContext();
         public User? GetUserByUserName(string username)
         {
             using (var context = new AppDbContext())
@@ -28,7 +29,16 @@ namespace MyLibraryTest.Services
                 context.SaveChanges();
             }
         }
+        public void UpdateUser(User user) 
+        {
+           context.Users.Update(user);
+           context.SaveChanges();
+        }
 
+        public List<User> GetAllUsers() 
+        {
+           return context.Users.ToList();
+        }
         public List<Book> GetAllBooks()
         {
             using (var _context = new AppDbContext())
@@ -67,6 +77,26 @@ namespace MyLibraryTest.Services
 
         }
 
+        public void RemoveBorrowBook(int borrowBookId , int userId)
+        {
+            List<BorrowedBook> borroweds=context.BorrowedBooks
+                .Where(bb => bb.Id == borrowBookId && bb.UserId == userId)
+                .ToList();
+
+            foreach (var borrowed in borroweds)
+            {
+                context.BorrowedBooks.Remove(borrowed);
+                context.SaveChanges();
+            }
+        }
+
+        public BorrowedBook? GetBorrowedBookById(int borrowBookId) 
+        {
+                return context.BorrowedBooks
+                .Include(bb => bb.Book)
+                .Include(bb => bb.User)
+                .FirstOrDefault(bb => bb.Id == borrowBookId);
+        }
         public List<BorrowedBook> GetBorrowedBooksByUserId(int userId)
         {
             using (var _context = new AppDbContext())
@@ -187,6 +217,37 @@ namespace MyLibraryTest.Services
             {
                 return _context.Reviews.FirstOrDefault(r => r.Id == reviewId);
             }
+        }
+
+        public void AddWishlistItem(Wishlist wishlist) 
+        {
+            context.Wishlist.Add(wishlist);
+            context.SaveChanges();
+        
+        }
+
+        public Wishlist? GetWishlistItemByBookId(int bookId  , int userId) 
+        {
+            return context.Wishlist.Include(w=>w.Book).FirstOrDefault(w => w.BookId == bookId &&  w.UserId == userId);
+                
+        }
+
+        public List<Wishlist> GetWishlistByUserId(int userId) 
+        {
+           return context.Wishlist.Include(w=>w.Book).Where(w=>w.UserId == userId).ToList();       
+        }
+
+        public void RemoveWishlist(Wishlist wishlist) 
+        {
+            context.Wishlist.Remove(wishlist);
+            context.SaveChanges();
+        }
+
+        public Wishlist? GetWishlistById( int wishlistId , int userId) 
+        {
+            return context.Wishlist.Include(w => w.User)             
+                .FirstOrDefault(w => w.Id == wishlistId && w.UserId == userId);
+        
         }
     }
 }

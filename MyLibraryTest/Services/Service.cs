@@ -5,6 +5,7 @@ using MyLibraryTest.Exceptions;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net;
 using System.Security.Authentication;
 using System.Text;
 using System.Threading.Tasks;
@@ -81,6 +82,26 @@ namespace MyLibraryTest.Services
 
             
             repository.AddBorrowedBook(borrowedBook);
+        }
+        public void ReturnBook(int borrowBookId) 
+        {          
+            BorrowedBook borrowBook=repository.GetBorrowedBookById(borrowBookId);
+            if (LocalStorage.LogInUser == null)
+            {
+                throw new UserNotLoggedInException("The user is not logged in.");
+            }
+            if (borrowBook == null) 
+            {
+                throw new BorrowedBookNotFoundException("No borrowed book found with this ID.");
+            }
+            TimeSpan borrowedDuration = DateTime.Now - borrowBook.BorrowDate;
+            if (borrowedDuration.TotalDays > 7)
+            {
+               double penaltyAmount = (borrowedDuration.TotalDays - 7) * 10000;
+               LocalStorage.LogInUser.PenaltyAmount = LocalStorage.LogInUser.PenaltyAmount+penaltyAmount;
+                repository.UpdateUser(LocalStorage.LogInUser);
+            }
+            repository.RemoveBorrowBook(borrowBookId , LocalStorage.LogInUser.Id);       
         }
 
         public List<BorrowedBook> GetMyBorrowedBooks() 
@@ -243,6 +264,57 @@ namespace MyLibraryTest.Services
             }
 
             repository.RemoveReview(review);
+        }
+
+        public void AddWishlistItem(int bookId) 
+        {
+            Book book=repository.GetBookById(bookId);
+            if (book==null)
+            {
+                throw new BookNotFoundException("No book with this ID was found.");
+            }
+            if (LocalStorage.LogInUser == null)
+            {
+                throw new UserNotLoggedInException("The user is not logged in.");
+            }
+            Wishlist wishlist1= repository.GetWishlistItemByBookId(bookId , LocalStorage.LogInUser.Id);
+            if (wishlist1!=null)
+            {
+                throw new WishlistAlreadyExistsException("WishlistAlreadyExists");
+            }
+            var wishlist = new Wishlist
+            {
+                UserId = LocalStorage.LogInUser.Id,
+                BookId = bookId,
+                CreatedAt = DateTime.Now,
+            };
+
+            repository.AddWishlistItem(wishlist);
+        }
+
+        public List<Wishlist> GetWishlistUserlogined() 
+        {
+          return repository.GetWishlistByUserId(LocalStorage.LogInUser.Id);       
+        }
+
+        public void RemoveWishlist(int wishlistId) 
+        {
+            if (LocalStorage.LogInUser == null)
+            {
+                throw new UserNotLoggedInException("No user is logged in.");
+            }
+            Wishlist wishlist=repository.GetWishlistById(wishlistId , LocalStorage.LogInUser.Id);
+            if (wishlist==null)
+            {
+                throw new wishlistNotFoundException("wishlistNotFound");
+            }
+            
+            repository.RemoveWishlist(wishlist);
+        }
+
+        public List<User> GetAllUsers() 
+        {
+          return repository.GetAllUsers(); 
         }
     }
 }

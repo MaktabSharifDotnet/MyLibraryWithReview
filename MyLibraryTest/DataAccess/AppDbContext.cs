@@ -14,9 +14,11 @@ namespace MyLibraryTest.DataAccess
         public DbSet<User> Users { get; set; }
         public DbSet<BorrowedBook> BorrowedBooks { get; set; }
         public DbSet<Review> Reviews { get; set; }
-
-
         public DbSet<Category> Categories { get; set; }
+
+        public DbSet<Wishlist> Wishlist { get; set; }
+
+
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
@@ -27,17 +29,7 @@ namespace MyLibraryTest.DataAccess
         {
             base.OnModelCreating(modelBuilder);
 
-            modelBuilder.Entity<User>()
-            .Property<string>("Password");
-
-            //modelBuilder.Entity<User>()
-            //    .HasKey(u => u.Id);
-
-            //modelBuilder.Entity<User>()
-            //    .Property(u => u.Username)
-            //    .HasMaxLength(50);
-
-
+         
 
             modelBuilder.Entity<User>(entity =>
             {
@@ -101,8 +93,24 @@ namespace MyLibraryTest.DataAccess
 
             });
 
+            modelBuilder.Entity<Wishlist>(entity =>
+            {
+                entity.ToTable("Wishlist");
+                entity.HasKey(w=>w.Id);
+                entity.Property(w=>w.CreatedAt).IsRequired();
+                entity.HasOne(w=> w.Book)
+                .WithMany(b=>b.Wishlist)
+                .HasForeignKey(w=>w.BookId);
+                entity.HasOne(w => w.User)
+                .WithMany(u => u.Wishlist)
+                .HasForeignKey(w => w.UserId);
 
-            
+            });
+
+
+
+
+
         }
     }
 }

@@ -22,11 +22,11 @@ namespace MyLibraryTest.Entities
         public int Id { get; set; }
         public string Username { get; set; }
         private string Password { get; set; }
-
+        public double PenaltyAmount { get; set; }
         public List<Review> Reviews { get; set; } = [];
         public RoleEnum Role { get; set; }
         public List<BorrowedBook> BorrowedBooks { get; set; } = [];
-
+        public List<Wishlist> Wishlist { get; set; } = [];
         public bool CheckPass(string pass) 
         {
             if (Password==pass)
